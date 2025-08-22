@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../templates/registerstyle.css">
+    <title>Qeydiyyat Formu</title>
+</head>
+
+<body>
+<div class="container sadiqov-special" id="registerContainer">
+    <h2>Sadiqov - Qeydiyyat Formu</h2>
+    <form id="registerForm">
+        <div class="input-group">
+            <input type="text" id="name" placeholder=" " required>
+            <label for="name">Ad</label>
+        </div>
+        <div class="input-group">
+            <input type="email" id="email" placeholder=" " required>
+            <label for="email">E-poçt</label>
+        </div>
+        <button type="submit">Qeydiyyatdan Keç</button>
+    </form>
+</div>
+
+<div class="welcome-container" id="welcomeContainer" style="display: none;">
+    <h2>Xoş Gəlmisiniz!</h2>
+    <p>Sadiqov ailəsinə</p>
+    <p><span class="user-name" id="userName"></span></p>
+    <p>Qeydiyyatınız uğurla tamamlandı!</p>
+    <button class="welcome-button" onclick="goBack()">Yenidən Qeydiyyat</button>
+</div>
+
+<p class="footer-note">Bu dizaynda boyuk desteyine təşəkkürlər Gulqız xanım </p>
+
+<script>
+    document.getElementById('registerForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+
+        const userData = { name, email };
+
+        console.log('Göndərilən məlumat:', userData);
+
+        fetch('http://localhost:8080/api/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(userData),
+        })
+            .then(response => {
+                console.log('Status:', response.status);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok: ' + response.status);
+                }
+                return response.text();
+            })
+            .then(text => {
+                console.log('Cavab:', text);
+                try {
+                    const data = JSON.parse(text);
+
+                    // Qeydiyyat uğurlu olduqda, xoş gəldin səhifəsini göstər
+                    document.getElementById('registerContainer').style.display = 'none';
+                    document.getElementById('welcomeContainer').style.display = 'block';
+                    document.getElementById('userName').textContent = name;
+
+                } catch (e) {
+                    alert(text);
+                }
+            })
+            .catch(error => {
+                console.error('Xəta:', error);
+                alert('Xəta baş verdi: ' + error.message);
+            });
+    });
+
+    function goBack() {
+        // Yenidən qeydiyyat üçün forma səhifəsinə qayıt
+        document.getElementById('welcomeContainer').style.display = 'none';
+        document.getElementById('registerContainer').style.display = 'block';
+
+        // Formu təmizlə
+        document.getElementById('registerForm').reset();
+    }
+</script>
+</body>
+
+</html>
+
